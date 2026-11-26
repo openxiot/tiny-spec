@@ -252,6 +252,14 @@ static bool Property_CheckValueType(Property *thiz, JsonValue *value) {
             }
             return false;
 
+        case FORMAT_TIMESTAMP:
+            if (value->type == JSON_NUMBER) {
+                if (value->data.number->type == JSON_NUMBER_INTEGER) {
+                    return Format_CheckInteger(FORMAT_TIMESTAMP, value->data.number->value.intValue);
+                }
+            }
+            return false;
+
         case FORMAT_HEX:
             return (value->type == JSON_STRING);
 

@@ -25,6 +25,7 @@
 #define FORMAT_STRING_TLV8        "tlv8"
 #define FORMAT_STRING_INT         "int"
 #define FORMAT_STRING_COMBINATION "combination"
+#define FORMAT_STRING_TIMESTAMP   "timestamp"
 
 const char * Format_ToString(Format type)
 {
@@ -71,6 +72,9 @@ const char * Format_ToString(Format type)
 
         case FORMAT_COMBINATION:
             return FORMAT_STRING_COMBINATION;
+
+        case FORMAT_TIMESTAMP:
+            return FORMAT_STRING_TIMESTAMP;
 
         default:
             break;
@@ -153,6 +157,11 @@ Format Format_FromString(const char *value)
         return FORMAT_COMBINATION;
     }
 
+    if (STR_EQUAL(FORMAT_STRING_TIMESTAMP, value))
+    {
+        return FORMAT_TIMESTAMP;
+    }
+
     return FORMAT_UNDEFINED;
 }
 
@@ -199,6 +208,9 @@ bool Format_CheckInteger(Format format, long value)
             break;
 
         case FORMAT_INT64:
+            return true;
+
+        case FORMAT_TIMESTAMP:
             return true;
 
         case FORMAT_INT:

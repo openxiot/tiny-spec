@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(tinyspec
-        VERSION 1.1.0
+        VERSION 1.2.0
         DESCRIPTION "TinySpec - a device framework for xiot"
         HOMEPAGE_URL "https://github.com/openxiot/tiny-spec"
         LANGUAGES C)

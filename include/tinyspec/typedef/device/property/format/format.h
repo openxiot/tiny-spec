@@ -31,6 +31,7 @@ typedef enum
     FORMAT_TLV8       = 12,
     FORMAT_INT        = 13,
     FORMAT_COMBINATION = 14,
+    FORMAT_TIMESTAMP  = 15,
 } Format;
 
 TINYSPEC_API

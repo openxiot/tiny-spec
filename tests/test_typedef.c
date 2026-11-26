@@ -32,7 +32,8 @@ static const Format ALL_FORMATS[] = {
     FORMAT_INT64,
     FORMAT_HEX,
     FORMAT_TLV8,
-    FORMAT_INT
+    FORMAT_INT,
+    FORMAT_TIMESTAMP
 };
 
 static void test_format_strings(void)
@@ -55,6 +56,7 @@ static void test_format_strings(void)
     TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_INT64), "int64") == 0);
     TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_HEX), "hex") == 0);
     TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_TLV8), "tlv8") == 0);
+    TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_TIMESTAMP), "timestamp") == 0);
 
     TINY_TEST_CHECK(Format_FromString("no-such-format") == FORMAT_UNDEFINED);
     TINY_TEST_CHECK(Format_FromString("") == FORMAT_UNDEFINED);
@@ -86,6 +88,7 @@ static void test_format_integer(void)
     TINY_TEST_CHECK(Format_CheckInteger(FORMAT_INT32, -2147483647L));
 
     TINY_TEST_CHECK(Format_CheckInteger(FORMAT_INT64, 123456789L));
+    TINY_TEST_CHECK(Format_CheckInteger(FORMAT_TIMESTAMP, 123456789L));
     TINY_TEST_CHECK(Format_CheckInteger(FORMAT_INT, 123456789L));
 
     TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_BOOL, 1));
@@ -663,6 +666,15 @@ static void test_property_value_types(void)
     plain->format = FORMAT_INT;
     value = JsonValue_NewInteger(100);
     TINY_TEST_CHECK(Property_CheckValue(plain, value));
+    JsonValue_Delete(value);
+
+    plain->format = FORMAT_TIMESTAMP;
+    value = JsonValue_NewInteger(123456789);
+    TINY_TEST_CHECK(Property_CheckValue(plain, value));
+    JsonValue_Delete(value);
+
+    value = JsonValue_NewFloat(123456789.0);
+    TINY_TEST_CHECK(!Property_CheckValue(plain, value));
     JsonValue_Delete(value);
 
     plain->format = FORMAT_INT16;
