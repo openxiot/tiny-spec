@@ -72,7 +72,7 @@ bool PropertyOperationsCodec_Set_Query_Encode(PropertyOperations *operations, Js
             ret = JsonArray_AddObject(array, object);
             if (RET_FAILED(ret))
             {
-                JsonObject_Delete(object);
+                /* AddObject 失败时已消费 object */
                 break;
             }
         }
@@ -85,7 +85,7 @@ bool PropertyOperationsCodec_Set_Query_Encode(PropertyOperations *operations, Js
 
         if (RET_FAILED(JsonObject_PutArray(content, "properties", array)))
         {
-            JsonArray_Delete(array);
+            /* PutArray 失败时已释放 array */
             break;
         }
 
@@ -248,7 +248,7 @@ bool PropertyOperationsCodec_Set_Result_Encode(PropertyOperations *operations, J
             ret = JsonArray_AddObject(array, object);
             if (RET_FAILED(ret))
             {
-                JsonObject_Delete(object);
+                /* AddObject 失败时已消费 object */
                 break;
             }
         }
@@ -261,7 +261,7 @@ bool PropertyOperationsCodec_Set_Result_Encode(PropertyOperations *operations, J
 
         if (RET_FAILED(JsonObject_PutArray(content, "properties", array)))
         {
-            JsonArray_Delete(array);
+            /* PutArray 失败时已释放 array */
             break;
         }
 
@@ -413,7 +413,7 @@ bool PropertyOperationsCodec_Get_Query_Encode(PropertyOperations *operations, Js
 
         if (RET_FAILED(JsonObject_PutArray(content, "properties", array)))
         {
-            JsonArray_Delete(array);
+            /* PutArray 失败时已释放 array */
             break;
         }
 
@@ -566,7 +566,7 @@ bool PropertyOperationsCodec_Get_Result_Encode(PropertyOperations *operations, J
             ret = JsonArray_AddObject(array, object);
             if (RET_FAILED(ret))
             {
-                JsonObject_Delete(object);
+                /* AddObject 失败时已消费 object */
                 break;
             }
         }
@@ -579,7 +579,7 @@ bool PropertyOperationsCodec_Get_Result_Encode(PropertyOperations *operations, J
 
         if (RET_FAILED(JsonObject_PutArray(content, "properties", array)))
         {
-            JsonArray_Delete(array);
+            /* PutArray 失败时已释放 array */
             break;
         }
 

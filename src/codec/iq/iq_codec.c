@@ -74,6 +74,7 @@ TinyRet IQCodec_Encode(JsonObject *root, IQ *iq)
         }
 
         ret = JsonObject_PutObject(root, "iq", object);
+        object = NULL;   /* PutObject 已消费 object（失败时也已释放） */
         if (RET_FAILED(ret))
         {
             break;

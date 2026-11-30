@@ -200,7 +200,7 @@ TinyRet IQResultCodec_Encode(JsonObject *root, IQResult *result)
         ret = JsonObject_PutObject(root, "content", content);
         if (RET_FAILED(ret))
         {
-            JsonObject_Delete(content);
+            /* PutObject 失败时已释放 content */
             break;
         }
     } while (false);
@@ -228,6 +228,14 @@ TinyRet IQResultCodec_Decode(IQResult* result, JsonObject *object)
         }
 
         result->method = IQMethod_FromString(method->value);
+
+        /* 同 IQQueryCodec_Decode：先构造 content 内的链表并挂上删除回调，再解码，
+         * 避免解码时 AddTail 的元素在 Stanza_Delete 时不被释放。 */
+        ret = IQResult_Initialize(result);
+        if (RET_FAILED(ret))
+        {
+            break;
+        }
 
         ret = decodeResultContent(result, content);
     } while (false);

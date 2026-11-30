@@ -386,7 +386,7 @@ JsonValue * ArgumentOperations_Encode(const TinyList *operations, bool compact)
             wireValues = JsonValue_NewArray(values);
             if (wireValues == NULL)
             {
-                JsonArray_Delete(values);
+                /* NewArray 失败时已释放 values */
                 JsonObject_Delete(object);
                 return NULL;
             }
@@ -448,7 +448,7 @@ JsonValue * ArgumentOperations_Encode(const TinyList *operations, bool compact)
             wireValues = JsonValue_NewArray(values);
             if (wireValues == NULL)
             {
-                JsonArray_Delete(values);
+                /* NewArray 失败时已释放 values */
                 JsonObject_Delete(entry);
                 JsonArray_Delete(array);
                 return NULL;
@@ -464,7 +464,7 @@ JsonValue * ArgumentOperations_Encode(const TinyList *operations, bool compact)
 
             if (RET_FAILED(JsonArray_AddObject(array, entry)))
             {
-                JsonObject_Delete(entry);
+                /* AddObject 失败时已消费 entry */
                 JsonArray_Delete(array);
                 return NULL;
             }

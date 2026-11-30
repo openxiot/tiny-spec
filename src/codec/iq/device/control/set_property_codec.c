@@ -58,7 +58,7 @@ bool SetPropertyCodec_EncodeQuery(QuerySetProperty *query, JsonObject *content)
 
         if (RET_FAILED(JsonObject_PutObject(content, "property", object)))
         {
-            JsonObject_Delete(object);
+            /* PutObject 失败时已释放 object */
             break;
         }
 
@@ -162,7 +162,7 @@ bool SetPropertyCodec_EncodeResult(ResultSetProperty *result, JsonObject *conten
 
         if (RET_FAILED(JsonObject_PutObject(content, "property", object)))
         {
-            JsonObject_Delete(object);
+            /* PutObject 失败时已释放 object */
             break;
         }
 

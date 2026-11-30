@@ -63,7 +63,7 @@ TinyRet DeviceEventOccurredCodec_Encode(JsonObject *payload, DeviceEventOccurred
         if (arguments == NULL)
         {
             TINY_LOG_ERROR("JsonValue_NewArray FAILED!");
-            JsonArray_Delete(argumentCopy);
+            /* NewArray 失败时已释放 argumentCopy */
             ret = TINY_RET_E_OUT_OF_MEMORY;
             break;
         }

@@ -48,7 +48,7 @@ TinyRet IQErrorCodec_Encode(JsonObject *root, IQError *error)
         if (RET_FAILED(ret))
         {
             TINY_LOG_ERROR("out of memory");
-            JsonObject_Delete(content);
+            /* PutObject 失败时已释放 content */
             break;
         }
     } while (false);

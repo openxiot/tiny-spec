@@ -353,7 +353,7 @@ static JsonValue * CombinationValue_EncodeObject(const JsonObject *canonical, bo
 
             if (RET_FAILED(JsonArray_AddObject(array, entry)))
             {
-                JsonObject_Delete(entry);
+                /* AddObject 失败时已消费 entry */
                 JsonArray_Delete(array);
                 return NULL;
             }

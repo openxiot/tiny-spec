@@ -119,7 +119,7 @@ bool GetPropertyCodec_EncodeResult(ResultGetProperty *result, JsonObject *conten
         ret = JsonObject_PutObject(content, "property", object);
         if (RET_FAILED(ret))
         {
-            JsonObject_Delete(object);
+            /* PutObject 失败时已释放 object */
             break;
         }
 

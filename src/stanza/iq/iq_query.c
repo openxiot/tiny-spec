@@ -43,6 +43,14 @@ TinyRet IQQuery_Initialize(IQQuery *thiz)
         ret = QueryInvokeAction_Construct(&thiz->content.invokeAction);
         break;
 
+    case IQ_METHOD_INVOKE_ACTIONS:
+        ret = QueryInvokeActions_Construct(&thiz->content.invokeActions);
+        break;
+
+    case IQ_METHOD_GET_CHILDREN:
+        ret = QueryGetChildren_Construct(&thiz->content.getChildren);
+        break;
+
     case IQ_METHOD_PROPERTIES_CHANGED:
         ret = QueryPropertiesChanged_Construct(&thiz->content.propertiesChanged);
         break;

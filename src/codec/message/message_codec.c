@@ -60,7 +60,7 @@ TinyRet MessageCodec_Encode(JsonObject *root, Message *message)
         if (RET_FAILED(ret))
         {
             TINY_LOG_ERROR("JsonObject_PutObject: %s", TinyRet_GetDescription(ret));
-            JsonObject_Delete(payload);
+            /* PutObject 失败时已释放 payload */
             ret = TINY_RET_E_OUT_OF_MEMORY;
             break;
         }
@@ -92,6 +92,7 @@ TinyRet MessageCodec_Encode(JsonObject *root, Message *message)
         }
 
         ret = JsonObject_PutObject(root, "message", object);
+        object = NULL;   /* PutObject 已消费 object（失败时也已释放） */
         if (RET_FAILED(ret))
         {
             TINY_LOG_ERROR("JsonObject_PutObject: %s", TinyRet_GetDescription(ret));

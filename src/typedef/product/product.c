@@ -289,7 +289,7 @@ static bool Product_CheckEventArguments(Product *thiz, uint16_t siid, uint16_t e
             wire = JsonValue_NewArray(copy);
             if (wire == NULL)
             {
-                JsonArray_Delete(copy);
+                /* NewArray 失败时已释放 copy */
                 break;
             }
 
