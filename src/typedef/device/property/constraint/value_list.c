@@ -10,6 +10,7 @@
 #include <tinycore/tiny_alloc.h>
 #include <tinycore/tiny_log.h>
 #include <tinycore/json_number.h>
+#include <tinycore/json_boolean.h>
 #include <tinycore/json_array.h>
 #include <tinycore/json_string.h>
 #include <tinycore/tiny_str_equal.h>
@@ -192,18 +193,61 @@ static bool ValueList_CheckIntegerValue(ValueList *thiz, JsonNumber *number)
     {
         JsonValue * v = (JsonValue *) TinyList_GetAt(&thiz->list, i);
 
-        if (v->type != JSON_NUMBER)
+        if (v->type == JSON_NUMBER)
         {
+            if (v->data.number->value.intValue == number->value.intValue)
+            {
+                return true;
+            }
             continue;
         }
 
-        if (v->data.number->value.intValue == number->value.intValue)
+        if (v->type == JSON_BOOLEAN)
         {
-            return true;
+            int32_t booleanValue = JsonBoolean_GetValue(v->data.boolean) ? 1 : 0;
+            if (number->value.intValue == booleanValue)
+            {
+                return true;
+            }
         }
     }
 
     TINY_LOG_ERROR("ValueList_CheckIntegerValue FAILED, invalid value: %d", (int) (number->value.intValue));
+
+    return false;
+}
+
+static bool ValueList_CheckBooleanValue(ValueList *thiz, JsonBoolean *boolean)
+{
+    RETURN_VAL_IF_FAIL(thiz, false);
+    RETURN_VAL_IF_FAIL(boolean, false);
+
+    TINY_LOG_DEBUG("ValueList_CheckBooleanValue: %d", JsonBoolean_GetValue(boolean));
+
+    for (uint32_t i = 0; i < thiz->list.size; ++i)
+    {
+        JsonValue * v = (JsonValue *) TinyList_GetAt(&thiz->list, i);
+
+        if (v->type == JSON_BOOLEAN)
+        {
+            if (JsonBoolean_Equals(v->data.boolean, boolean))
+            {
+                return true;
+            }
+            continue;
+        }
+
+        if (v->type == JSON_NUMBER && v->data.number->type == JSON_NUMBER_INTEGER)
+        {
+            int32_t booleanValue = JsonBoolean_GetValue(boolean) ? 1 : 0;
+            if (v->data.number->value.intValue == booleanValue)
+            {
+                return true;
+            }
+        }
+    }
+
+    TINY_LOG_ERROR("ValueList_CheckBooleanValue FAILED, invalid value: %d", JsonBoolean_GetValue(boolean));
 
     return false;
 }
@@ -291,6 +335,9 @@ bool ValueList_CheckValue(ValueList *thiz, JsonValue *value)
 
         case JSON_STRING:
             return ValueList_CheckStringValue(thiz, value->data.string);
+
+        case JSON_BOOLEAN:
+            return ValueList_CheckBooleanValue(thiz, value->data.boolean);
 
         default:
             TINY_LOG_ERROR("ValueList_CheckValue FAILED, value type error: %d", value->type);

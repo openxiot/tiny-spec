@@ -307,6 +307,38 @@ static void test_value_list(void)
         ValueList_Delete(list);
     }
 
+    /* boolean values */
+    list = ValueList_New();
+    TINY_TEST_CHECK(list != NULL);
+    if (list != NULL)
+    {
+        value = JsonValue_NewBoolean(true);
+        TINY_TEST_CHECK(ValueList_Put(list, value) == TINY_RET_OK);
+        JsonValue_Delete(value);
+
+        value = JsonValue_NewBoolean(true);
+        TINY_TEST_CHECK(ValueList_CheckValue(list, value));
+        JsonValue_Delete(value);
+
+        value = JsonValue_NewBoolean(false);
+        TINY_TEST_CHECK(!ValueList_CheckValue(list, value));
+        JsonValue_Delete(value);
+
+        value = JsonValue_NewInteger(1);
+        TINY_TEST_CHECK(ValueList_CheckValue(list, value));
+        JsonValue_Delete(value);
+
+        value = JsonValue_NewInteger(0);
+        TINY_TEST_CHECK(!ValueList_CheckValue(list, value));
+        JsonValue_Delete(value);
+
+        value = JsonValue_NewString("true");
+        TINY_TEST_CHECK(!ValueList_CheckValue(list, value));
+        JsonValue_Delete(value);
+
+        ValueList_Delete(list);
+    }
+
     array = JsonArray_New();
     TINY_TEST_CHECK(array != NULL);
     if (array != NULL)
@@ -343,6 +375,46 @@ static void test_value_list(void)
 
             value = JsonValue_NewInteger(8);
             TINY_TEST_CHECK(!ValueList_CheckValue(list, value));
+            JsonValue_Delete(value);
+
+            ValueList_Delete(list);
+        }
+
+        JsonArray_Delete(array);
+    }
+
+    array = JsonArray_New();
+    TINY_TEST_CHECK(array != NULL);
+    if (array != NULL)
+    {
+        item = JsonObject_New();
+        TINY_TEST_CHECK(item != NULL);
+        if (item != NULL)
+        {
+            TINY_TEST_CHECK(JsonObject_PutBoolean(item, "value", true) == TINY_RET_OK);
+            TINY_TEST_CHECK(JsonArray_AddObject(array, item) == TINY_RET_OK);
+        }
+
+        item = JsonObject_New();
+        TINY_TEST_CHECK(item != NULL);
+        if (item != NULL)
+        {
+            TINY_TEST_CHECK(JsonObject_PutBoolean(item, "value", false) == TINY_RET_OK);
+            TINY_TEST_CHECK(JsonArray_AddObject(array, item) == TINY_RET_OK);
+        }
+
+        list = ValueList_NewFrom(array);
+        TINY_TEST_CHECK(list != NULL);
+        if (list != NULL)
+        {
+            TINY_TEST_CHECK(list->list.size == 2);
+
+            value = JsonValue_NewBoolean(true);
+            TINY_TEST_CHECK(ValueList_CheckValue(list, value));
+            JsonValue_Delete(value);
+
+            value = JsonValue_NewBoolean(false);
+            TINY_TEST_CHECK(ValueList_CheckValue(list, value));
             JsonValue_Delete(value);
 
             ValueList_Delete(list);
@@ -763,6 +835,36 @@ static void test_property_value_types(void)
         JsonValue_Delete(value);
 
         value = JsonValue_NewInteger(3);
+        TINY_TEST_CHECK(!Property_CheckValue(plain, value));
+        JsonValue_Delete(value);
+
+        ValueList_Delete(plain->valueList);
+        plain->valueList = NULL;
+    }
+
+    /* bool value list */
+    plain->format = FORMAT_BOOL;
+    plain->valueList = ValueList_New();
+    TINY_TEST_CHECK(plain->valueList != NULL);
+    if (plain->valueList != NULL)
+    {
+        value = JsonValue_NewBoolean(true);
+        TINY_TEST_CHECK(ValueList_Put(plain->valueList, value) == TINY_RET_OK);
+        JsonValue_Delete(value);
+
+        value = JsonValue_NewBoolean(true);
+        TINY_TEST_CHECK(Property_CheckValue(plain, value));
+        JsonValue_Delete(value);
+
+        value = JsonValue_NewBoolean(false);
+        TINY_TEST_CHECK(!Property_CheckValue(plain, value));
+        JsonValue_Delete(value);
+
+        value = JsonValue_NewInteger(1);
+        TINY_TEST_CHECK(Property_CheckValue(plain, value));
+        JsonValue_Delete(value);
+
+        value = JsonValue_NewInteger(0);
         TINY_TEST_CHECK(!Property_CheckValue(plain, value));
         JsonValue_Delete(value);
 
