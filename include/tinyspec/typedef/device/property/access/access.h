@@ -20,6 +20,8 @@ typedef uint8_t Access;
 #define ACCESS_READ         ((uint8_t)0x01)
 #define ACCESS_WRITE        ((uint8_t)0x02)
 #define ACCESS_NOTIFY       ((uint8_t)0x04)
+#define ACCESS_ARGUMENT     ((uint8_t)0x08)
+#define ACCESS_SCENE        ((uint8_t)0x10)
 #define ACCESS_RW           ((Access)((uint32_t)ACCESS_READ | (uint32_t)ACCESS_WRITE))
 #define ACCESS_RN           ((Access)((uint32_t)ACCESS_READ | (uint32_t)ACCESS_NOTIFY))
 #define ACCESS_WN           ((Access)((uint32_t)ACCESS_WRITE | (uint32_t)ACCESS_NOTIFY))
@@ -36,6 +38,12 @@ bool Access_IsWritable(Access access);
 
 TINYSPEC_API
 bool Access_IsNotifiable(Access access);
+
+TINYSPEC_API
+bool Access_IsArgument(Access access);
+
+TINYSPEC_API
+bool Access_IsScene(Access access);
 
 TINYSPEC_END_DECLS
 

@@ -117,6 +117,8 @@ static void test_access(void)
     TINY_TEST_CHECK(!Access_IsReadable(0));
     TINY_TEST_CHECK(!Access_IsWritable(0));
     TINY_TEST_CHECK(!Access_IsNotifiable(0));
+    TINY_TEST_CHECK(!Access_IsArgument(0));
+    TINY_TEST_CHECK(!Access_IsScene(0));
 
     array = JsonArray_New();
     TINY_TEST_CHECK(array != NULL);
@@ -128,11 +130,15 @@ static void test_access(void)
     TINY_TEST_CHECK(JsonArray_AddString(array, "read") == TINY_RET_OK);
     TINY_TEST_CHECK(JsonArray_AddString(array, "write") == TINY_RET_OK);
     TINY_TEST_CHECK(JsonArray_AddString(array, "notify") == TINY_RET_OK);
+    TINY_TEST_CHECK(JsonArray_AddString(array, "argument") == TINY_RET_OK);
+    TINY_TEST_CHECK(JsonArray_AddString(array, "scene") == TINY_RET_OK);
     access = Access_FromJsonArray(array);
-    TINY_TEST_CHECK(access == ACCESS_RWN);
+    TINY_TEST_CHECK(access == (Access)(ACCESS_RWN | ACCESS_ARGUMENT | ACCESS_SCENE));
     TINY_TEST_CHECK(Access_IsReadable(access));
     TINY_TEST_CHECK(Access_IsWritable(access));
     TINY_TEST_CHECK(Access_IsNotifiable(access));
+    TINY_TEST_CHECK(Access_IsArgument(access));
+    TINY_TEST_CHECK(Access_IsScene(access));
     JsonArray_Delete(array);
 
     array = JsonArray_New();
@@ -167,6 +173,8 @@ static void test_access(void)
     TINY_TEST_CHECK(!Access_IsNotifiable(ACCESS_RW));
     TINY_TEST_CHECK(Access_IsNotifiable(ACCESS_WN));
     TINY_TEST_CHECK(!Access_IsReadable(ACCESS_WN));
+    TINY_TEST_CHECK(Access_IsArgument(ACCESS_ARGUMENT));
+    TINY_TEST_CHECK(Access_IsScene(ACCESS_SCENE));
 }
 
 static void test_urn_type(void)

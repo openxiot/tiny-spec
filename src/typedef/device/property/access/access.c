@@ -38,6 +38,16 @@ Access Access_FromJsonArray(JsonArray *array)
         {
             access |= ACCESS_NOTIFY;
         }
+
+        else if (STR_EQUAL("argument", v->data.string->value))
+        {
+            access |= ACCESS_ARGUMENT;
+        }
+
+        else if (STR_EQUAL("scene", v->data.string->value))
+        {
+            access |= ACCESS_SCENE;
+        }
     }
 
     return access;
@@ -56,4 +66,14 @@ bool Access_IsWritable(Access access)
 bool Access_IsNotifiable(Access access)
 {
     return ((access & ACCESS_NOTIFY) != 0);
+}
+
+bool Access_IsArgument(Access access)
+{
+    return ((access & ACCESS_ARGUMENT) != 0);
+}
+
+bool Access_IsScene(Access access)
+{
+    return ((access & ACCESS_SCENE) != 0);
 }
