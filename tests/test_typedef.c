@@ -33,7 +33,10 @@ static const Format ALL_FORMATS[] = {
     FORMAT_HEX,
     FORMAT_TLV8,
     FORMAT_INT,
-    FORMAT_TIMESTAMP
+    FORMAT_TIMESTAMP,
+    FORMAT_BITMAP8,
+    FORMAT_BITMAP16,
+    FORMAT_BITMAP32
 };
 
 static void test_format_strings(void)
@@ -57,6 +60,9 @@ static void test_format_strings(void)
     TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_HEX), "hex") == 0);
     TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_TLV8), "tlv8") == 0);
     TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_TIMESTAMP), "timestamp") == 0);
+    TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_BITMAP8), "8-bitmap") == 0);
+    TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_BITMAP16), "16-bitmap") == 0);
+    TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_BITMAP32), "32-bitmap") == 0);
 
     TINY_TEST_CHECK(Format_FromString("no-such-format") == FORMAT_UNDEFINED);
     TINY_TEST_CHECK(Format_FromString("") == FORMAT_UNDEFINED);
@@ -89,6 +95,12 @@ static void test_format_integer(void)
 
     TINY_TEST_CHECK(Format_CheckInteger(FORMAT_INT64, 123456789L));
     TINY_TEST_CHECK(Format_CheckInteger(FORMAT_TIMESTAMP, 123456789L));
+    TINY_TEST_CHECK(Format_CheckInteger(FORMAT_BITMAP8, 255));
+    TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_BITMAP8, 256));
+    TINY_TEST_CHECK(Format_CheckInteger(FORMAT_BITMAP16, 65535));
+    TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_BITMAP16, 65536));
+    TINY_TEST_CHECK(Format_CheckInteger(FORMAT_BITMAP32, 2147483647L));
+    TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_BITMAP32, -1));
     TINY_TEST_CHECK(Format_CheckInteger(FORMAT_INT, 123456789L));
 
     TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_BOOL, 1));
@@ -677,6 +689,15 @@ static void test_property_value_types(void)
     TINY_TEST_CHECK(!Property_CheckValue(plain, value));
     JsonValue_Delete(value);
 
+    plain->format = FORMAT_BITMAP8;
+    value = JsonValue_NewInteger(255);
+    TINY_TEST_CHECK(Property_CheckValue(plain, value));
+    JsonValue_Delete(value);
+
+    value = JsonValue_NewFloat(1.0);
+    TINY_TEST_CHECK(!Property_CheckValue(plain, value));
+    JsonValue_Delete(value);
+
     plain->format = FORMAT_INT16;
     value = JsonValue_NewInteger(32768);
     TINY_TEST_CHECK(!Property_CheckValue(plain, value));
@@ -708,6 +729,37 @@ static void test_property_value_types(void)
         value = JsonValue_NewInteger(3);
         TINY_TEST_CHECK(!Property_CheckValue(plain, value));
         JsonValue_Delete(value);
+    }
+
+    /* bitmap value list: all set bits must be defined */
+    if (plain->valueList != NULL)
+    {
+        ValueList_Delete(plain->valueList);
+        plain->valueList = NULL;
+    }
+    plain->format = FORMAT_BITMAP8;
+    plain->valueList = ValueList_New();
+    TINY_TEST_CHECK(plain->valueList != NULL);
+    if (plain->valueList != NULL)
+    {
+        value = JsonValue_NewInteger(0);
+        TINY_TEST_CHECK(ValueList_Put(plain->valueList, value) == TINY_RET_OK);
+        JsonValue_Delete(value);
+
+        value = JsonValue_NewInteger(2);
+        TINY_TEST_CHECK(ValueList_Put(plain->valueList, value) == TINY_RET_OK);
+        JsonValue_Delete(value);
+
+        value = JsonValue_NewInteger(5);
+        TINY_TEST_CHECK(Property_CheckValue(plain, value));
+        JsonValue_Delete(value);
+
+        value = JsonValue_NewInteger(3);
+        TINY_TEST_CHECK(!Property_CheckValue(plain, value));
+        JsonValue_Delete(value);
+
+        ValueList_Delete(plain->valueList);
+        plain->valueList = NULL;
     }
 
     /* value range constraint takes precedence over the value list */

@@ -260,6 +260,30 @@ static bool Property_CheckValueType(Property *thiz, JsonValue *value) {
             }
             return false;
 
+        case FORMAT_BITMAP8:
+            if (value->type == JSON_NUMBER) {
+                if (value->data.number->type == JSON_NUMBER_INTEGER) {
+                    return Format_CheckInteger(FORMAT_BITMAP8, value->data.number->value.intValue);
+                }
+            }
+            return false;
+
+        case FORMAT_BITMAP16:
+            if (value->type == JSON_NUMBER) {
+                if (value->data.number->type == JSON_NUMBER_INTEGER) {
+                    return Format_CheckInteger(FORMAT_BITMAP16, value->data.number->value.intValue);
+                }
+            }
+            return false;
+
+        case FORMAT_BITMAP32:
+            if (value->type == JSON_NUMBER) {
+                if (value->data.number->type == JSON_NUMBER_INTEGER) {
+                    return Format_CheckInteger(FORMAT_BITMAP32, value->data.number->value.intValue);
+                }
+            }
+            return false;
+
         case FORMAT_HEX:
             return (value->type == JSON_STRING);
 
@@ -350,6 +374,9 @@ bool Property_CheckValue(Property *thiz, JsonValue *value) {
     }
 
     if (thiz->valueList != NULL) {
+        if (thiz->format == FORMAT_BITMAP8 || thiz->format == FORMAT_BITMAP16 || thiz->format == FORMAT_BITMAP32) {
+            return ValueList_CheckBitmapValue(thiz->valueList, value);
+        }
         return ValueList_CheckValue(thiz->valueList, value);
     }
 

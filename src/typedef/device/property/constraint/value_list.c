@@ -52,7 +52,11 @@ static TinyRet ValueList_Construct(ValueList *thiz, JsonArray *array)
                 value = JsonObject_GetValue(object->data.object, "value");
                 if (value == NULL)
                 {
-                    TINY_LOG_ERROR("item not contains 'value' field");
+                    value = JsonObject_GetValue(object->data.object, "bit");
+                }
+                if (value == NULL)
+                {
+                    TINY_LOG_ERROR("item not contains 'value' or 'bit' field");
                     ret = TINY_RET_E_PARAM_INVALID;
                     break;
                 }
@@ -227,6 +231,48 @@ static bool ValueList_CheckStringValue(ValueList *thiz, JsonString *string)
     }
 
     TINY_LOG_ERROR("ValueList_CheckStringValue FAILED, invalid value: %s", string->value);
+
+    return false;
+}
+
+bool ValueList_CheckBitmapValue(ValueList *thiz, JsonValue *value)
+{
+    uint64_t raw = 0;
+    uint64_t defined = 0;
+
+    RETURN_VAL_IF_FAIL(thiz, false);
+    RETURN_VAL_IF_FAIL(value, false);
+
+    if (value->type != JSON_NUMBER || value->data.number->type != JSON_NUMBER_INTEGER)
+    {
+        TINY_LOG_ERROR("ValueList_CheckBitmapValue FAILED, value not integer");
+        return false;
+    }
+
+    raw = (uint64_t) value->data.number->value.intValue;
+
+    for (uint32_t i = 0; i < thiz->list.size; ++i)
+    {
+        JsonValue * v = (JsonValue *) TinyList_GetAt(&thiz->list, i);
+
+        if (v->type != JSON_NUMBER || v->data.number->type != JSON_NUMBER_INTEGER)
+        {
+            continue;
+        }
+
+        int64_t bit = (int64_t) v->data.number->value.intValue;
+        if (bit >= 0 && bit < 64)
+        {
+            defined |= (1ULL << bit);
+        }
+    }
+
+    if ((raw & ~defined) == 0)
+    {
+        return true;
+    }
+
+    TINY_LOG_ERROR("ValueList_CheckBitmapValue FAILED, invalid value: %d", (int) value->data.number->value.intValue);
 
     return false;
 }

@@ -36,6 +36,9 @@ TinyRet ValueList_Put(ValueList *thiz, JsonValue *value);
 TINYSPEC_API
 bool ValueList_CheckValue(ValueList *thiz, JsonValue *value);
 
+TINYSPEC_API
+bool ValueList_CheckBitmapValue(ValueList *thiz, JsonValue *value);
+
 TINYSPEC_END_DECLS
 
 #endif /* TINYSPEC_IOT_TYPEDEF_DEVICE_PROPERTY_CONSTRAINT_VALUE_LIST_H */

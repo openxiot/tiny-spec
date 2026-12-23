@@ -26,6 +26,9 @@
 #define FORMAT_STRING_INT         "int"
 #define FORMAT_STRING_COMBINATION "combination"
 #define FORMAT_STRING_TIMESTAMP   "timestamp"
+#define FORMAT_STRING_BITMAP8     "8-bitmap"
+#define FORMAT_STRING_BITMAP16    "16-bitmap"
+#define FORMAT_STRING_BITMAP32    "32-bitmap"
 
 const char * Format_ToString(Format type)
 {
@@ -75,6 +78,15 @@ const char * Format_ToString(Format type)
 
         case FORMAT_TIMESTAMP:
             return FORMAT_STRING_TIMESTAMP;
+
+        case FORMAT_BITMAP8:
+            return FORMAT_STRING_BITMAP8;
+
+        case FORMAT_BITMAP16:
+            return FORMAT_STRING_BITMAP16;
+
+        case FORMAT_BITMAP32:
+            return FORMAT_STRING_BITMAP32;
 
         default:
             break;
@@ -162,6 +174,21 @@ Format Format_FromString(const char *value)
         return FORMAT_TIMESTAMP;
     }
 
+    if (STR_EQUAL(FORMAT_STRING_BITMAP8, value))
+    {
+        return FORMAT_BITMAP8;
+    }
+
+    if (STR_EQUAL(FORMAT_STRING_BITMAP16, value))
+    {
+        return FORMAT_BITMAP16;
+    }
+
+    if (STR_EQUAL(FORMAT_STRING_BITMAP32, value))
+    {
+        return FORMAT_BITMAP32;
+    }
+
     return FORMAT_UNDEFINED;
 }
 
@@ -212,6 +239,21 @@ bool Format_CheckInteger(Format format, long value)
 
         case FORMAT_TIMESTAMP:
             return true;
+
+        case FORMAT_BITMAP8:
+            min = 0;
+            max = 0xFF;
+            break;
+
+        case FORMAT_BITMAP16:
+            min = 0;
+            max = 0xFFFF;
+            break;
+
+        case FORMAT_BITMAP32:
+            min = 0;
+            max = 4294967295LL;   /* UINT32_MAX */
+            break;
 
         case FORMAT_INT:
             return true;

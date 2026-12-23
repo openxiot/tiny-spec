@@ -32,6 +32,9 @@ typedef enum
     FORMAT_INT        = 13,
     FORMAT_COMBINATION = 14,
     FORMAT_TIMESTAMP  = 15,
+    FORMAT_BITMAP8    = 16,
+    FORMAT_BITMAP16   = 17,
+    FORMAT_BITMAP32   = 18,
 } Format;
 
 TINYSPEC_API
