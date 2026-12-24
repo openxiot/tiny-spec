@@ -29,6 +29,10 @@
 #define FORMAT_STRING_BITMAP8     "8-bitmap"
 #define FORMAT_STRING_BITMAP16    "16-bitmap"
 #define FORMAT_STRING_BITMAP32    "32-bitmap"
+#define FORMAT_STRING_BITMASK8    "bitmask8"
+#define FORMAT_STRING_BITMASK16   "bitmask16"
+#define FORMAT_STRING_SCALE16     "scale16"
+#define FORMAT_STRING_SCALE32     "scale32"
 
 const char * Format_ToString(Format type)
 {
@@ -87,6 +91,18 @@ const char * Format_ToString(Format type)
 
         case FORMAT_BITMAP32:
             return FORMAT_STRING_BITMAP32;
+
+        case FORMAT_BITMASK8:
+            return FORMAT_STRING_BITMASK8;
+
+        case FORMAT_BITMASK16:
+            return FORMAT_STRING_BITMASK16;
+
+        case FORMAT_SCALE16:
+            return FORMAT_STRING_SCALE16;
+
+        case FORMAT_SCALE32:
+            return FORMAT_STRING_SCALE32;
 
         default:
             break;
@@ -189,6 +205,26 @@ Format Format_FromString(const char *value)
         return FORMAT_BITMAP32;
     }
 
+    if (STR_EQUAL(FORMAT_STRING_BITMASK8, value))
+    {
+        return FORMAT_BITMASK8;
+    }
+
+    if (STR_EQUAL(FORMAT_STRING_BITMASK16, value))
+    {
+        return FORMAT_BITMASK16;
+    }
+
+    if (STR_EQUAL(FORMAT_STRING_SCALE16, value))
+    {
+        return FORMAT_SCALE16;
+    }
+
+    if (STR_EQUAL(FORMAT_STRING_SCALE32, value))
+    {
+        return FORMAT_SCALE32;
+    }
+
     return FORMAT_UNDEFINED;
 }
 
@@ -251,6 +287,26 @@ bool Format_CheckInteger(Format format, long value)
             break;
 
         case FORMAT_BITMAP32:
+            min = 0;
+            max = 4294967295LL;   /* UINT32_MAX */
+            break;
+
+        case FORMAT_BITMASK8:
+            min = 0;
+            max = 0xFF;
+            break;
+
+        case FORMAT_BITMASK16:
+            min = 0;
+            max = 0xFFFF;
+            break;
+
+        case FORMAT_SCALE16:
+            min = 0;
+            max = 0xFFFF;
+            break;
+
+        case FORMAT_SCALE32:
             min = 0;
             max = 4294967295LL;   /* UINT32_MAX */
             break;

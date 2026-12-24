@@ -52,6 +52,31 @@ static void test_property_unit_string(void)
     }
 }
 
+static void test_property_scale(void)
+{
+    Property *p = Property_NewInstance(1, "xiot-spec", "temperature", 0x03, NULL, FORMAT_SCALE16, ACCESS_READ, "celsius");
+    JsonValue *v = NULL;
+
+    TINY_TEST_CHECK(p != NULL);
+    if (p != NULL)
+    {
+        TINY_TEST_CHECK(p->scale == 0);
+
+        v = JsonValue_NewInteger(2000);
+        TINY_TEST_CHECK(!Property_CheckValue(p, v)); /* scale 未设置 → 非法 */
+        JsonValue_Delete(v);
+
+        Property_SetScale(p, 0.01);
+        TINY_TEST_CHECK(p->scale == 0.01);
+
+        v = JsonValue_NewInteger(2000);
+        TINY_TEST_CHECK(Property_CheckValue(p, v));
+        JsonValue_Delete(v);
+
+        Property_Delete(p);
+    }
+}
+
 static void test_property_max_length(void)
 {
     Property *p = Property_NewInstance(1, "xiot-spec", "name", 0x01, NULL, FORMAT_STRING, ACCESS_READ, NULL);
@@ -130,6 +155,7 @@ int main(void)
 
     test_format_combination();
     test_property_unit_string();
+    test_property_scale();
     test_property_max_length();
     test_property_combination();
 

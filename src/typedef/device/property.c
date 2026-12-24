@@ -143,6 +143,12 @@ void Property_SetUnit(Property *thiz, const char *unit) {
     }
 }
 
+void Property_SetScale(Property *thiz, double scale) {
+    RETURN_IF_FAIL(thiz);
+
+    thiz->scale = scale;
+}
+
 TinyRet Property_MemberAdd(Property *thiz, Property *member)
 {
     RETURN_VAL_IF_FAIL(thiz, TINY_RET_E_NULL_PTR);
@@ -284,6 +290,38 @@ static bool Property_CheckValueType(Property *thiz, JsonValue *value) {
             }
             return false;
 
+        case FORMAT_BITMASK8:
+            if (value->type == JSON_NUMBER) {
+                if (value->data.number->type == JSON_NUMBER_INTEGER) {
+                    return Format_CheckInteger(FORMAT_BITMASK8, value->data.number->value.intValue);
+                }
+            }
+            return false;
+
+        case FORMAT_BITMASK16:
+            if (value->type == JSON_NUMBER) {
+                if (value->data.number->type == JSON_NUMBER_INTEGER) {
+                    return Format_CheckInteger(FORMAT_BITMASK16, value->data.number->value.intValue);
+                }
+            }
+            return false;
+
+        case FORMAT_SCALE16:
+            if (value->type == JSON_NUMBER) {
+                if (value->data.number->type == JSON_NUMBER_INTEGER) {
+                    return Format_CheckInteger(FORMAT_SCALE16, value->data.number->value.intValue);
+                }
+            }
+            return false;
+
+        case FORMAT_SCALE32:
+            if (value->type == JSON_NUMBER) {
+                if (value->data.number->type == JSON_NUMBER_INTEGER) {
+                    return Format_CheckInteger(FORMAT_SCALE32, value->data.number->value.intValue);
+                }
+            }
+            return false;
+
         case FORMAT_HEX:
             return (value->type == JSON_STRING);
 
@@ -352,6 +390,11 @@ bool Property_CheckValue(Property *thiz, JsonValue *value) {
         return false;
     }
 
+    if ((thiz->format == FORMAT_SCALE16 || thiz->format == FORMAT_SCALE32) && thiz->scale <= 0) {
+        TINY_LOG_ERROR("scale is required for format: %s", Format_ToString(thiz->format));
+        return false;
+    }
+
     if (!Property_CheckValueType(thiz, value)) {
         TINY_LOG_ERROR("value type invalid: %s, property format: %s", JsonValueType_ToString(value->type),
                        Format_ToString(thiz->format));
@@ -374,7 +417,8 @@ bool Property_CheckValue(Property *thiz, JsonValue *value) {
     }
 
     if (thiz->valueList != NULL) {
-        if (thiz->format == FORMAT_BITMAP8 || thiz->format == FORMAT_BITMAP16 || thiz->format == FORMAT_BITMAP32) {
+        if (thiz->format == FORMAT_BITMAP8 || thiz->format == FORMAT_BITMAP16 || thiz->format == FORMAT_BITMAP32 ||
+            thiz->format == FORMAT_BITMASK8 || thiz->format == FORMAT_BITMASK16) {
             return ValueList_CheckBitmapValue(thiz->valueList, value);
         }
         return ValueList_CheckValue(thiz->valueList, value);
