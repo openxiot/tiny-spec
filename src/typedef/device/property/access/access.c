@@ -13,6 +13,8 @@
 Access Access_FromJsonArray(JsonArray *array)
 {
     Access access = 0;
+    bool write = false;
+    bool timed_write = false;
 
     RETURN_VAL_IF_FAIL(array, 0);
 
@@ -31,7 +33,12 @@ Access Access_FromJsonArray(JsonArray *array)
 
         else if (STR_EQUAL("write", v->data.string->value))
         {
-            access |= ACCESS_WRITE;
+            write = true;
+        }
+
+        else if (STR_EQUAL("timed-write", v->data.string->value))
+        {
+            timed_write = true;
         }
 
         else if (STR_EQUAL("notify", v->data.string->value))
@@ -50,6 +57,21 @@ Access Access_FromJsonArray(JsonArray *array)
         }
     }
 
+    if (write && timed_write)
+    {
+        return 0;
+    }
+
+    if (write)
+    {
+        access |= ACCESS_WRITE;
+    }
+
+    if (timed_write)
+    {
+        access |= ACCESS_TIMED_WRITE;
+    }
+
     return access;
 }
 
@@ -60,7 +82,7 @@ bool Access_IsReadable(Access access)
 
 bool Access_IsWritable(Access access)
 {
-    return ((access & ACCESS_WRITE) != 0);
+    return ((access & (ACCESS_WRITE | ACCESS_TIMED_WRITE)) != 0);
 }
 
 bool Access_IsNotifiable(Access access)
@@ -76,4 +98,9 @@ bool Access_IsArgument(Access access)
 bool Access_IsScene(Access access)
 {
     return ((access & ACCESS_SCENE) != 0);
+}
+
+bool Access_IsTimedWrite(Access access)
+{
+    return ((access & ACCESS_TIMED_WRITE) != 0);
 }

@@ -113,10 +113,14 @@ static void test_format_integer(void)
     TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_BITMASK8, 256));
     TINY_TEST_CHECK(Format_CheckInteger(FORMAT_BITMASK16, 65535));
     TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_BITMASK16, 65536));
-    TINY_TEST_CHECK(Format_CheckInteger(FORMAT_SCALED16, 65535));
-    TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_SCALED16, 65536));
+    TINY_TEST_CHECK(Format_CheckInteger(FORMAT_SCALED16, -32768));
+    TINY_TEST_CHECK(Format_CheckInteger(FORMAT_SCALED16, 32767));
+    TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_SCALED16, -32769));
+    TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_SCALED16, 32768));
+    TINY_TEST_CHECK(Format_CheckInteger(FORMAT_SCALED32, -2147483647L - 1));
     TINY_TEST_CHECK(Format_CheckInteger(FORMAT_SCALED32, 2147483647L));
-    TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_SCALED32, -1));
+    TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_SCALED32, -2147483647L - 2));
+    TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_SCALED32, 2147483648L));
     TINY_TEST_CHECK(Format_CheckInteger(FORMAT_INT, 123456789L));
 
     TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_BOOL, 1));
@@ -135,6 +139,7 @@ static void test_access(void)
     TINY_TEST_CHECK(!Access_IsNotifiable(0));
     TINY_TEST_CHECK(!Access_IsArgument(0));
     TINY_TEST_CHECK(!Access_IsScene(0));
+    TINY_TEST_CHECK(!Access_IsTimedWrite(0));
 
     array = JsonArray_New();
     TINY_TEST_CHECK(array != NULL);
@@ -155,6 +160,38 @@ static void test_access(void)
     TINY_TEST_CHECK(Access_IsNotifiable(access));
     TINY_TEST_CHECK(Access_IsArgument(access));
     TINY_TEST_CHECK(Access_IsScene(access));
+    JsonArray_Delete(array);
+
+    array = JsonArray_New();
+    TINY_TEST_CHECK(array != NULL);
+    if (array == NULL)
+    {
+        return;
+    }
+
+    TINY_TEST_CHECK(JsonArray_AddString(array, "read") == TINY_RET_OK);
+    TINY_TEST_CHECK(JsonArray_AddString(array, "timed-write") == TINY_RET_OK);
+    TINY_TEST_CHECK(JsonArray_AddString(array, "notify") == TINY_RET_OK);
+    access = Access_FromJsonArray(array);
+    TINY_TEST_CHECK(access == (Access)(ACCESS_READ | ACCESS_TIMED_WRITE | ACCESS_NOTIFY));
+    TINY_TEST_CHECK(Access_IsReadable(access));
+    TINY_TEST_CHECK(Access_IsWritable(access));
+    TINY_TEST_CHECK(Access_IsTimedWrite(access));
+    TINY_TEST_CHECK(Access_IsNotifiable(access));
+    TINY_TEST_CHECK(!Access_IsArgument(access));
+    TINY_TEST_CHECK(!Access_IsScene(access));
+    JsonArray_Delete(array);
+
+    array = JsonArray_New();
+    TINY_TEST_CHECK(array != NULL);
+    if (array == NULL)
+    {
+        return;
+    }
+
+    TINY_TEST_CHECK(JsonArray_AddString(array, "write") == TINY_RET_OK);
+    TINY_TEST_CHECK(JsonArray_AddString(array, "timed-write") == TINY_RET_OK);
+    TINY_TEST_CHECK(Access_FromJsonArray(array) == 0);
     JsonArray_Delete(array);
 
     array = JsonArray_New();
@@ -191,6 +228,10 @@ static void test_access(void)
     TINY_TEST_CHECK(!Access_IsReadable(ACCESS_WN));
     TINY_TEST_CHECK(Access_IsArgument(ACCESS_ARGUMENT));
     TINY_TEST_CHECK(Access_IsScene(ACCESS_SCENE));
+    TINY_TEST_CHECK(Access_IsWritable(ACCESS_TIMED_WRITE));
+    TINY_TEST_CHECK(Access_IsTimedWrite(ACCESS_TIMED_WRITE));
+    TINY_TEST_CHECK(!Access_IsTimedWrite(ACCESS_WRITE));
+    TINY_TEST_CHECK(!Access_IsWritable(ACCESS_READ));
 }
 
 static void test_urn_type(void)
@@ -821,7 +862,16 @@ static void test_property_value_types(void)
     TINY_TEST_CHECK(2000 * plain->scale - 20.0 < 0.000001);
     JsonValue_Delete(value);
 
-    value = JsonValue_NewInteger(65536);
+    value = JsonValue_NewInteger(-550);
+    TINY_TEST_CHECK(Property_CheckValue(plain, value));
+    TINY_TEST_CHECK(-550 * plain->scale + 5.5 < 0.000001);
+    JsonValue_Delete(value);
+
+    value = JsonValue_NewInteger(32768);
+    TINY_TEST_CHECK(!Property_CheckValue(plain, value));
+    JsonValue_Delete(value);
+
+    value = JsonValue_NewInteger(-32769);
     TINY_TEST_CHECK(!Property_CheckValue(plain, value));
     JsonValue_Delete(value);
 
@@ -834,6 +884,11 @@ static void test_property_value_types(void)
     value = JsonValue_NewInteger(5);
     TINY_TEST_CHECK(Property_CheckValue(plain, value));
     TINY_TEST_CHECK(5 * plain->scale == 5000);
+    JsonValue_Delete(value);
+
+    value = JsonValue_NewInteger(-5);
+    TINY_TEST_CHECK(Property_CheckValue(plain, value));
+    TINY_TEST_CHECK(-5 * plain->scale == -5000);
     JsonValue_Delete(value);
 
     value = JsonValue_NewFloat(5.0);

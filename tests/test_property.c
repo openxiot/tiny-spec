@@ -73,6 +73,10 @@ static void test_property_scale(void)
         TINY_TEST_CHECK(Property_CheckValue(p, v));
         JsonValue_Delete(v);
 
+        v = JsonValue_NewInteger(-550);
+        TINY_TEST_CHECK(Property_CheckValue(p, v));
+        JsonValue_Delete(v);
+
         Property_Delete(p);
     }
 }

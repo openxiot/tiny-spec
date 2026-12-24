@@ -302,13 +302,13 @@ bool Format_CheckInteger(Format format, long value)
             break;
 
         case FORMAT_SCALED16:
-            min = 0;
-            max = 0xFFFF;
+            min = -32768;         /* INT16_MIN */
+            max = 32767;          /* INT16_MAX */
             break;
 
         case FORMAT_SCALED32:
-            min = 0;
-            max = 4294967295LL;   /* UINT32_MAX */
+            min = -2147483648LL;  /* INT32_MIN */
+            max = 2147483647LL;   /* INT32_MAX */
             break;
 
         case FORMAT_INT:
