@@ -37,8 +37,8 @@ typedef enum
     FORMAT_BITMAP32   = 18,
     FORMAT_BITMASK8   = 19,
     FORMAT_BITMASK16  = 20,
-    FORMAT_SCALE16    = 21,
-    FORMAT_SCALE32    = 22,
+    FORMAT_SCALED16   = 21,
+    FORMAT_SCALED32   = 22,
 } Format;
 
 TINYSPEC_API

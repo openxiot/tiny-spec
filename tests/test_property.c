@@ -54,7 +54,7 @@ static void test_property_unit_string(void)
 
 static void test_property_scale(void)
 {
-    Property *p = Property_NewInstance(1, "xiot-spec", "temperature", 0x03, NULL, FORMAT_SCALE16, ACCESS_READ, "celsius");
+    Property *p = Property_NewInstance(1, "xiot-spec", "temperature", 0x03, NULL, FORMAT_SCALED16, ACCESS_READ, "celsius");
     JsonValue *v = NULL;
 
     TINY_TEST_CHECK(p != NULL);

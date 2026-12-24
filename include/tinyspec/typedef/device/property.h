@@ -29,7 +29,7 @@ typedef struct {
     ValueList *valueList;
     ValueRange *valueRange;
     char *unit; /* 单位字符串，可为自定义任意单位；NULL 表示无 */
-    double scale; /* 缩放系数；FORMAT_SCALE16 / FORMAT_SCALE32 必须大于 0 */
+    double scale; /* 缩放系数；FORMAT_SCALED16 / FORMAT_SCALED32 必须大于 0 */
     uint16_t maxLength; /* FORMAT_STRING 最大长度，0 表示不限制 */
     JsonValue *value;
     TinyList members; /* 组合属性(FORMAT_COMBINATION)的成员 Property* 列表（非持有） */
@@ -57,7 +57,7 @@ void Property_Delete(Property *thiz);
 TINYSPEC_API
 void Property_SetUnit(Property *thiz, const char *unit);
 
-/** 设置属性缩放系数（FORMAT_SCALE16 / FORMAT_SCALE32 必须设置，实际值 = 原始值 * scale）。 */
+/** 设置属性缩放系数（FORMAT_SCALED16 / FORMAT_SCALED32 必须设置，实际值 = 原始值 * scale）。 */
 TINYSPEC_API
 void Property_SetScale(Property *thiz, double scale);
 

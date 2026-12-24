@@ -31,8 +31,8 @@
 #define FORMAT_STRING_BITMAP32    "32-bitmap"
 #define FORMAT_STRING_BITMASK8    "bitmask8"
 #define FORMAT_STRING_BITMASK16   "bitmask16"
-#define FORMAT_STRING_SCALE16     "scale16"
-#define FORMAT_STRING_SCALE32     "scale32"
+#define FORMAT_STRING_SCALED16    "scaled16"
+#define FORMAT_STRING_SCALED32    "scaled32"
 
 const char * Format_ToString(Format type)
 {
@@ -98,11 +98,11 @@ const char * Format_ToString(Format type)
         case FORMAT_BITMASK16:
             return FORMAT_STRING_BITMASK16;
 
-        case FORMAT_SCALE16:
-            return FORMAT_STRING_SCALE16;
+        case FORMAT_SCALED16:
+            return FORMAT_STRING_SCALED16;
 
-        case FORMAT_SCALE32:
-            return FORMAT_STRING_SCALE32;
+        case FORMAT_SCALED32:
+            return FORMAT_STRING_SCALED32;
 
         default:
             break;
@@ -215,14 +215,14 @@ Format Format_FromString(const char *value)
         return FORMAT_BITMASK16;
     }
 
-    if (STR_EQUAL(FORMAT_STRING_SCALE16, value))
+    if (STR_EQUAL(FORMAT_STRING_SCALED16, value))
     {
-        return FORMAT_SCALE16;
+        return FORMAT_SCALED16;
     }
 
-    if (STR_EQUAL(FORMAT_STRING_SCALE32, value))
+    if (STR_EQUAL(FORMAT_STRING_SCALED32, value))
     {
-        return FORMAT_SCALE32;
+        return FORMAT_SCALED32;
     }
 
     return FORMAT_UNDEFINED;
@@ -301,12 +301,12 @@ bool Format_CheckInteger(Format format, long value)
             max = 0xFFFF;
             break;
 
-        case FORMAT_SCALE16:
+        case FORMAT_SCALED16:
             min = 0;
             max = 0xFFFF;
             break;
 
-        case FORMAT_SCALE32:
+        case FORMAT_SCALED32:
             min = 0;
             max = 4294967295LL;   /* UINT32_MAX */
             break;

@@ -306,18 +306,18 @@ static bool Property_CheckValueType(Property *thiz, JsonValue *value) {
             }
             return false;
 
-        case FORMAT_SCALE16:
+        case FORMAT_SCALED16:
             if (value->type == JSON_NUMBER) {
                 if (value->data.number->type == JSON_NUMBER_INTEGER) {
-                    return Format_CheckInteger(FORMAT_SCALE16, value->data.number->value.intValue);
+                    return Format_CheckInteger(FORMAT_SCALED16, value->data.number->value.intValue);
                 }
             }
             return false;
 
-        case FORMAT_SCALE32:
+        case FORMAT_SCALED32:
             if (value->type == JSON_NUMBER) {
                 if (value->data.number->type == JSON_NUMBER_INTEGER) {
-                    return Format_CheckInteger(FORMAT_SCALE32, value->data.number->value.intValue);
+                    return Format_CheckInteger(FORMAT_SCALED32, value->data.number->value.intValue);
                 }
             }
             return false;
@@ -390,7 +390,7 @@ bool Property_CheckValue(Property *thiz, JsonValue *value) {
         return false;
     }
 
-    if ((thiz->format == FORMAT_SCALE16 || thiz->format == FORMAT_SCALE32) && thiz->scale <= 0) {
+    if ((thiz->format == FORMAT_SCALED16 || thiz->format == FORMAT_SCALED32) && thiz->scale <= 0) {
         TINY_LOG_ERROR("scale is required for format: %s", Format_ToString(thiz->format));
         return false;
     }

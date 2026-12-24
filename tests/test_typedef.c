@@ -39,8 +39,8 @@ static const Format ALL_FORMATS[] = {
     FORMAT_BITMAP32,
     FORMAT_BITMASK8,
     FORMAT_BITMASK16,
-    FORMAT_SCALE16,
-    FORMAT_SCALE32
+    FORMAT_SCALED16,
+    FORMAT_SCALED32
 };
 
 static void test_format_strings(void)
@@ -69,8 +69,8 @@ static void test_format_strings(void)
     TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_BITMAP32), "32-bitmap") == 0);
     TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_BITMASK8), "bitmask8") == 0);
     TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_BITMASK16), "bitmask16") == 0);
-    TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_SCALE16), "scale16") == 0);
-    TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_SCALE32), "scale32") == 0);
+    TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_SCALED16), "scaled16") == 0);
+    TINY_TEST_CHECK(strcmp(Format_ToString(FORMAT_SCALED32), "scaled32") == 0);
 
     TINY_TEST_CHECK(Format_FromString("no-such-format") == FORMAT_UNDEFINED);
     TINY_TEST_CHECK(Format_FromString("") == FORMAT_UNDEFINED);
@@ -113,10 +113,10 @@ static void test_format_integer(void)
     TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_BITMASK8, 256));
     TINY_TEST_CHECK(Format_CheckInteger(FORMAT_BITMASK16, 65535));
     TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_BITMASK16, 65536));
-    TINY_TEST_CHECK(Format_CheckInteger(FORMAT_SCALE16, 65535));
-    TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_SCALE16, 65536));
-    TINY_TEST_CHECK(Format_CheckInteger(FORMAT_SCALE32, 2147483647L));
-    TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_SCALE32, -1));
+    TINY_TEST_CHECK(Format_CheckInteger(FORMAT_SCALED16, 65535));
+    TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_SCALED16, 65536));
+    TINY_TEST_CHECK(Format_CheckInteger(FORMAT_SCALED32, 2147483647L));
+    TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_SCALED32, -1));
     TINY_TEST_CHECK(Format_CheckInteger(FORMAT_INT, 123456789L));
 
     TINY_TEST_CHECK(!Format_CheckInteger(FORMAT_BOOL, 1));
@@ -812,8 +812,8 @@ static void test_property_value_types(void)
     TINY_TEST_CHECK(!Property_CheckValue(plain, value));
     JsonValue_Delete(value);
 
-    /* scale16 / scale32 require scale > 0 */
-    plain->format = FORMAT_SCALE16;
+    /* scaled16 / scaled32 require scale > 0 */
+    plain->format = FORMAT_SCALED16;
     value = JsonValue_NewInteger(2000);
     TINY_TEST_CHECK(!Property_CheckValue(plain, value));
     Property_SetScale(plain, 0.01);
@@ -829,7 +829,7 @@ static void test_property_value_types(void)
     TINY_TEST_CHECK(!Property_CheckValue(plain, value));
     JsonValue_Delete(value);
 
-    plain->format = FORMAT_SCALE32;
+    plain->format = FORMAT_SCALED32;
     Property_SetScale(plain, 1000);
     value = JsonValue_NewInteger(5);
     TINY_TEST_CHECK(Property_CheckValue(plain, value));
